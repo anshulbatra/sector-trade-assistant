@@ -1,0 +1,40 @@
+[project]
+name = "sector-trade-assistant"
+version = "0.1.0"
+description = "Sector/industry research + multi-timeframe trading assistant — hybrid RAG (semantic knowledge) + deterministic market analytics over DuckDB."
+requires-python = ">=3.10"
+dependencies = [
+    "anthropic>=0.40.0",             # Claude SDK (orchestration + tool calling)
+    "chromadb>=0.5.0",               # vector store for trading/sector knowledge
+    "sentence-transformers>=3.0.0",  # local embeddings (no API key)
+    "duckdb>=1.0.0",                 # embedded analytical store (the single source of truth)
+    "pandas>=2.0.0",                 # frames pulled from DuckDB for analytics
+    "numpy>=1.24.0",                 # indicators, Greeks, payoff math
+    "plotly>=5.20.0",                # candlestick + payoff charts
+    "python-dotenv>=1.0.0",          # load .env
+    "streamlit>=1.36.0",             # chat web UI
+]
+
+[project.optional-dependencies]
+# Free live-data adapter (Phase 1). Optional so the offline test suite needs none of it.
+live = [
+    "yfinance>=0.2.40",              # global + Indian (.NS/.BO) OHLCV / fundamentals
+    "nsepython>=2.0",                # NSE option chain / OI / futures (unofficial, fragile)
+]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"
+# DATA_PROVIDER=simulation is forced in tests/conftest.py so the suite runs fully
+# offline against synthetic data — no network, no API keys, no broker.
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["agent", "rag", "providers", "data", "analytics", "charts", "utils"]
+py-modules = ["app"]
